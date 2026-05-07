@@ -18,7 +18,7 @@ class TaskContext:
         self.camera = camera
         self.image = image
         self.color_result = color_result
-        self.last_user_input = time.time()
+        self.last_user_input = time.monotonic()
         self.message_queue = deque()
 
 
@@ -46,19 +46,19 @@ class Schedule:
     def __init__(self, context: TaskContext, hyper_period: float):
         self.context = context
         self.hyper_period = hyper_period
-        self.next_phase = time.time()
+        self.next_phase = time.monotonic()
         self.next_task = 0
         self.tasks = deque()
         self.hyper_deadline = 0
 
     def run_next(self):
         if len(self.tasks) == 0:
-            # self.next_phase = time.time() + self.hyper_period
+            # self.next_phase = time.monotonic() + self.hyper_period
             # time.sleep(self.hyper_period)
             # return
             raise ScheduleError("Schedule is empty")
 
-        cur_time = time.time()
+        cur_time = time.monotonic()
 
         if self.next_task >= len(self.tasks):
             self.next_task = 0
@@ -70,7 +70,7 @@ class Schedule:
                 )
             else:
                 time.sleep(wait_time)
-            cur_time = time.time()
+            cur_time = time.monotonic()
             self.next_phase = cur_time + self.hyper_period
 
         task = self.tasks[self.next_task]
@@ -80,7 +80,7 @@ class Schedule:
     def __execute_task(self, cur_time: float, task: Task):
         task.ticks += 1
         task.on_tick(self, self.context)
-        end_time = time.time()
+        end_time = time.monotonic()
         exe_time = end_time - cur_time
 
         if exe_time > task.deadline:

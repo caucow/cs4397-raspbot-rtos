@@ -45,7 +45,7 @@ class TimeoutTask(Task):
         super().__init__(0.001)
 
     def on_tick(self, schedule, context: TaskContext) -> None:
-        if context.last_user_input + 30 < time.time():
+        if context.last_user_input + 30 < time.monotonic():
             raise TimeoutError()
         return super().on_tick(schedule, context)
 
