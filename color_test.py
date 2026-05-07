@@ -15,7 +15,6 @@ class ColorResult:
         self.color_id = color_id
         self.pixel_count = pixel_count
         self.midpoint = midpoint
-        pass
 
 
 def get_color(b, g, r) -> int:
@@ -37,8 +36,8 @@ def get_color(b, g, r) -> int:
         r (numpy.uint8): Red color channel.
 
     Returns:
-        int or False: Color ID of the pixel, or False if no dominant primary
-        or secondary color is measured.
+        int: Color ID of the pixel, or 0 if no dominant
+        primary or secondary color is measured.
     """
     half_r = r >> 1
     half_g = g >> 1
@@ -47,23 +46,23 @@ def get_color(b, g, r) -> int:
     if diff < 25 or diff > 230:
         avg = half_r + half_g
         if avg > b:
-            return avg - b > 70 and YELLOW_4
+            return avg - b > 70 and YELLOW_4 or NONE_0
         else:
-            return b - avg > 70 and BLUE_3
+            return b - avg > 70 and BLUE_3 or NONE_0
     diff = r - b
     if diff < 25 or diff > 230:
         avg = half_r + half_b
         if avg > g:
-            return avg - g > 70 and MAGENTA_5
+            return avg - g > 70 and MAGENTA_5 or NONE_0
         else:
-            return g - avg > 70 and GREEN_2
+            return g - avg > 70 and GREEN_2 or NONE_0
     diff = g - b
     if diff < 25 or diff > 230:
         avg = half_g + half_b
         if avg > r:
-            return avg - r > 70 and CYAN_6
+            return avg - r > 70 and CYAN_6 or NONE_0
         else:
-            return r - avg > 70 and RED_1
+            return r - avg > 70 and RED_1 or NONE_0
     return NONE_0
 
 
@@ -102,14 +101,15 @@ def count_colors(img: numpy.ndarray) -> ColorResult:
                     c2 = c - o + 1
 
             c += 20
-            rgb = img[r][c]
-            while c < 640 and color == get_color(rgb[0], rgb[1], rgb[2]):
-                c += 20
+            next_color = color
+            while c < 640 and color == next_color:
                 rgb = img[r][c]
+                next_color = get_color(rgb[0], rgb[1], rgb[2])
+                c += 20
             c -= 20
 
             c2 = c + 10
-            for o in range(1, 11):
+            for o in range(1, 10):
                 rgb = img[r][c + o]
                 if color != get_color(rgb[0], rgb[1], rgb[2]):
                     c2 = c + o - 1
@@ -123,7 +123,7 @@ def count_colors(img: numpy.ndarray) -> ColorResult:
                     r1 = r - o + 1
 
             r2 = r + 10
-            for o in range(1, 11):
+            for o in range(1, 10):
                 rgb = img[r + o][row_mid]
                 if color != get_color(rgb[0], rgb[1], rgb[2]):
                     r2 = r + o - 1
