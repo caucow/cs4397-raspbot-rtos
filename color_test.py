@@ -1,14 +1,24 @@
 import numpy
 
-RED = 1
-GREEN = 2
-BLUE = 3
-YELLOW = 4
-MAGENTA = 5
-CYAN = 6
+NONE_0 = 0
+RED_1 = 1
+GREEN_2 = 2
+BLUE_3 = 3
+YELLOW_4 = 4
+MAGENTA_5 = 5
+CYAN_6 = 6
+MAX_COLOR = CYAN_6
 
 
-def get_color(b, g, r):
+class ColorResult:
+    def __init__(self, color_id: int, pixel_count: int, midpoint: int):
+        self.color_id = color_id
+        self.pixel_count = pixel_count
+        self.midpoint = midpoint
+        pass
+
+
+def get_color(b, g, r) -> int:
     """
     Gets the color of a pixel from among the constants:
         RED     = 1
@@ -37,27 +47,27 @@ def get_color(b, g, r):
     if diff < 25 or diff > 230:
         avg = half_r + half_g
         if avg > b:
-            return avg - b > 70 and YELLOW
+            return avg - b > 70 and YELLOW_4
         else:
-            return b - avg > 70 and BLUE
+            return b - avg > 70 and BLUE_3
     diff = r - b
     if diff < 25 or diff > 230:
         avg = half_r + half_b
         if avg > g:
-            return avg - g > 70 and MAGENTA
+            return avg - g > 70 and MAGENTA_5
         else:
-            return g - avg > 70 and GREEN
+            return g - avg > 70 and GREEN_2
     diff = g - b
     if diff < 25 or diff > 230:
         avg = half_g + half_b
         if avg > r:
-            return avg - r > 70 and CYAN
+            return avg - r > 70 and CYAN_6
         else:
-            return r - avg > 70 and RED
-    return False
+            return r - avg > 70 and RED_1
+    return NONE_0
 
 
-def count(img):
+def count_colors(img: numpy.ndarray) -> ColorResult:
     """
     Counts the colors present in an image. Every 20 pixels (with an offset of
     10) are sampled to estimate color blob locations. The outside samples of a
@@ -69,9 +79,8 @@ def count(img):
         img (numpy.ndarray(480,640,3)): Image capture from bot's camera.
 
     Returns:
-        int: ID of the most common color in the image.
-        int: Estimated total pixels of the common color.
-        int: Estimated average horizontal midpoint of the common color.
+        ColorResult: The ID, count, and midpoint of the most common color in
+        the image.
     """
     totals = numpy.zeros(8, numpy.uint32)
     mids = numpy.zeros(8, numpy.uint32)
@@ -128,5 +137,7 @@ def count(img):
             totals[color] += row_total
             c += 20
         r += 20
-    highest_color = numpy.argmax(totals)
-    return highest_color, totals[highest_color], mids[highest_color]
+    highest_color = int(numpy.argmax(totals))
+    highest_total = int(totals[highest_color])
+    highest_mid = int(mids[highest_color])
+    return ColorResult(highest_color, highest_total, highest_mid)
