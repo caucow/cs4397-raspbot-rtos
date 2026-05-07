@@ -16,8 +16,39 @@ class ColorResult:
         self.pixel_count = pixel_count
         self.midpoint = midpoint
 
+    def __str__(self):
+        return f'[id={self.color_id} n={self.pixel_count} mid={self.midpoint}'
 
-def get_color(b, g, r) -> int:
+
+def get_color_primary(b, g, r) -> int:
+    """
+    Gets the color of a pixel from among the constants:
+        RED     = 1
+        GREEN   = 2
+        BLUE    = 3
+
+    The color is estimated using  a threshold of differences between RGB
+    channels rather than a conversion to HSV.
+
+    Args:
+        b (numpy.uint8): Blue color channel.
+        g (numpy.uint8): Green color channel.
+        r (numpy.uint8): Red color channel.
+
+    Returns:
+        int: Color ID of the pixel, or 0 if no dominant
+        primary or secondary color is measured.
+    """
+    if r > g and r > b and r - g > 70 and r - b > 70:
+        return RED_1
+    if g > r and g > b and g - r > 70 and g - b > 70:
+        return GREEN_2
+    if b > r and b > g and b - r > 70 and b - g > 70:
+        return BLUE_3
+    return NONE_0
+
+
+def get_color_secondary(b, g, r) -> int:
     """
     Gets the color of a pixel from among the constants:
         RED     = 1
@@ -66,7 +97,7 @@ def get_color(b, g, r) -> int:
     return NONE_0
 
 
-def count_colors(img: numpy.ndarray) -> ColorResult:
+def count_colors(img: numpy.ndarray, include_secondary: bool = False) -> ColorResult:
     """
     Counts the colors present in an image. Every 20 pixels (with an offset of
     10) are sampled to estimate color blob locations. The outside samples of a
@@ -81,6 +112,7 @@ def count_colors(img: numpy.ndarray) -> ColorResult:
         ColorResult: The ID, count, and midpoint of the most common color in
         the image.
     """
+    color_func = include_secondary and get_color_secondary or get_color_primary
     totals = numpy.zeros(8, numpy.uint32)
     mids = numpy.zeros(8, numpy.uint32)
     r = 10
@@ -89,7 +121,7 @@ def count_colors(img: numpy.ndarray) -> ColorResult:
         while c < 640:
             rgb = img[r][c]
 
-            color = get_color(rgb[0], rgb[1], rgb[2])
+            color = color_func(rgb[0], rgb[1], rgb[2])
             if not color:
                 c += 20
                 continue
@@ -97,21 +129,21 @@ def count_colors(img: numpy.ndarray) -> ColorResult:
             c1 = c - 10
             for o in range(1, 11):
                 rgb = img[r][c - o]
-                if color != get_color(rgb[0], rgb[1], rgb[2]):
+                if color != color_func(rgb[0], rgb[1], rgb[2]):
                     c2 = c - o + 1
 
             c += 20
             next_color = color
             while c < 640 and color == next_color:
                 rgb = img[r][c]
-                next_color = get_color(rgb[0], rgb[1], rgb[2])
+                next_color = color_func(rgb[0], rgb[1], rgb[2])
                 c += 20
             c -= 20
 
             c2 = c + 10
             for o in range(1, 10):
                 rgb = img[r][c + o]
-                if color != get_color(rgb[0], rgb[1], rgb[2]):
+                if color != color_func(rgb[0], rgb[1], rgb[2]):
                     c2 = c + o - 1
 
             row_mid = (c1 + c2) >> 1
@@ -119,13 +151,13 @@ def count_colors(img: numpy.ndarray) -> ColorResult:
             r1 = r - 10
             for o in range(1, 11):
                 rgb = img[r - o][row_mid]
-                if color != get_color(rgb[0], rgb[1], rgb[2]):
+                if color != color_func(rgb[0], rgb[1], rgb[2]):
                     r1 = r - o + 1
 
             r2 = r + 10
             for o in range(1, 10):
                 rgb = img[r + o][row_mid]
-                if color != get_color(rgb[0], rgb[1], rgb[2]):
+                if color != color_func(rgb[0], rgb[1], rgb[2]):
                     r2 = r + o - 1
 
             row_total = (c2 - c1) * (r2 - r1) + 1
