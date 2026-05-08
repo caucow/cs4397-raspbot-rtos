@@ -61,8 +61,8 @@ class Robot:
     MOVEMENT_RATE = 1.0
     # 100 power for 1.8s = ~360deg
     # 360/1.8/100 = 2 deg/(sec*power)
-    ROTATION_RATE = math.radians(2.25)
-    MIN_POWER = 0
+    ROTATION_RATE = math.radians(2)
+    MIN_POWER = 10
     ROOT2 = math.sqrt(2.0)
     # How far out of phase is wheel rotation from motion vector
     WHEEL_PHASE = math.pi * 0.25
@@ -269,10 +269,10 @@ class Robot:
             dangle (float): New angle relative to current angle (degrees).
                             (+A = Counter-clockwise)
         """
+        self.__lerp_past_state()
+
         move_rads = self._angle + math.atan2(dy, dx)
         move_dist = math.sqrt(dx * dx + dy * dy)
-
-        self.__lerp_past_state()
 
         self._target_pos.x = self._pos.x + move_dist * math.cos(move_rads)
         self._target_pos.y = self._pos.y + move_dist * math.sin(move_rads)
@@ -378,8 +378,8 @@ class Robot:
         Calculate current state based on previous motor parameters.
         """
         last_time = self._update_time
-        next_time = time.monotonic()
-        time_diff = next_time - last_time
+        cur_time = time.monotonic()
+        time_diff = cur_time - last_time
 
         state = self._motor_state
         rads = time_diff * state.va
@@ -410,7 +410,7 @@ class Robot:
         self._pos.y += dy
         self._angle += rads
 
-        self._update_time = next_time
+        self._update_time = cur_time
 
     def __set_next_state(self, period: float) -> None:
         """

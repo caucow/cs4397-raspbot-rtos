@@ -92,6 +92,9 @@ class Schedule:
             )
 
     def add(self, task: Task):
+        self.tasks.append(task)
+        print("[INFO] Added task:", type(task))
+
         try:
             task.on_start(self, self.context)
         except Exception as e:
@@ -103,8 +106,6 @@ class Schedule:
             )
             raise ScheduleError("Could not add task.")
 
-        self.tasks.append(task)
-        print("[INFO] Added task:", type(task))
         self.hyper_deadline += task.deadline
 
         if self.hyper_deadline > self.hyper_period:
@@ -119,6 +120,7 @@ class Schedule:
         self.tasks.remove(task)
         if len(self.tasks) == length:
             return
+        print("[INFO] Removed task:", type(task))
 
         self.hyper_deadline -= task.deadline
 
@@ -133,7 +135,6 @@ class Schedule:
             )
             raise ScheduleError("Could not remove task.")
 
-        print("[INFO] Removed task:", type(task))
 
     def clear(self):
         while len(self.tasks) > 0:

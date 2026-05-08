@@ -1,5 +1,7 @@
 import numpy
 
+DETECT_THRESHOLD = 60
+
 NONE_0 = 0
 RED_1 = 1
 GREEN_2 = 2
@@ -39,11 +41,11 @@ def get_color_primary(b, g, r) -> int:
         int: Color ID of the pixel, or 0 if no dominant
         primary or secondary color is measured.
     """
-    if r > g and r > b and r - g > 70 and r - b > 70:
+    if r > g and r > b and r - g > DETECT_THRESHOLD and r - b > DETECT_THRESHOLD:
         return RED_1
-    if g > r and g > b and g - r > 70 and g - b > 70:
+    if g > r and g > b and g - r > DETECT_THRESHOLD and g - b > DETECT_THRESHOLD:
         return GREEN_2
-    if b > r and b > g and b - r > 70 and b - g > 70:
+    if b > r and b > g and b - r > DETECT_THRESHOLD and b - g > DETECT_THRESHOLD:
         return BLUE_3
     return NONE_0
 
