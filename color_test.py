@@ -1,6 +1,7 @@
 import numpy
 
-DETECT_THRESHOLD = 60
+DETECT_THRESHOLD_DIFF = 64
+DETECT_THRESHOLD_HIGH = 128
 
 NONE_0 = 0
 RED_1 = 1
@@ -19,7 +20,7 @@ class ColorResult:
         self.midpoint = midpoint
 
     def __str__(self):
-        return f'[id={self.color_id} n={self.pixel_count} mid={self.midpoint}'
+        return f"[id={self.color_id} n={self.pixel_count} mid={self.midpoint}"
 
 
 def get_color_primary(b, g, r) -> int:
@@ -41,11 +42,29 @@ def get_color_primary(b, g, r) -> int:
         int: Color ID of the pixel, or 0 if no dominant
         primary or secondary color is measured.
     """
-    if r > g and r > b and r - g > DETECT_THRESHOLD and r - b > DETECT_THRESHOLD:
+    if (
+        r > DETECT_THRESHOLD_HIGH
+        and r > g
+        and r > b
+        and r - g > DETECT_THRESHOLD_DIFF
+        and r - b > DETECT_THRESHOLD_DIFF
+    ):
         return RED_1
-    if g > r and g > b and g - r > DETECT_THRESHOLD and g - b > DETECT_THRESHOLD:
+    if (
+        g > DETECT_THRESHOLD_HIGH
+        and g > r
+        and g > b
+        and g - r > DETECT_THRESHOLD_DIFF
+        and g - b > DETECT_THRESHOLD_DIFF
+    ):
         return GREEN_2
-    if b > r and b > g and b - r > DETECT_THRESHOLD and b - g > DETECT_THRESHOLD:
+    if (
+        b > DETECT_THRESHOLD_HIGH
+        and b > r
+        and b > g
+        and b - r > DETECT_THRESHOLD_DIFF
+        and b - g > DETECT_THRESHOLD_DIFF
+    ):
         return BLUE_3
     return NONE_0
 
@@ -79,23 +98,53 @@ def get_color_secondary(b, g, r) -> int:
     if diff < 25 or diff > 230:
         avg = half_r + half_g
         if avg > b:
-            return avg - b > 70 and YELLOW_4 or NONE_0
+            return (
+                avg > DETECT_THRESHOLD_HIGH
+                and avg - b > DETECT_THRESHOLD_DIFF
+                and YELLOW_4
+                or NONE_0
+            )
         else:
-            return b - avg > 70 and BLUE_3 or NONE_0
+            return (
+                b > DETECT_THRESHOLD_HIGH
+                and b - avg > DETECT_THRESHOLD_DIFF
+                and BLUE_3
+                or NONE_0
+            )
     diff = r - b
     if diff < 25 or diff > 230:
         avg = half_r + half_b
         if avg > g:
-            return avg - g > 70 and MAGENTA_5 or NONE_0
+            return (
+                avg > DETECT_THRESHOLD_HIGH
+                and avg - g > DETECT_THRESHOLD_DIFF
+                and MAGENTA_5
+                or NONE_0
+            )
         else:
-            return g - avg > 70 and GREEN_2 or NONE_0
+            return (
+                g > DETECT_THRESHOLD_HIGH
+                and g - avg > DETECT_THRESHOLD_DIFF
+                and GREEN_2
+                or NONE_0
+            )
     diff = g - b
     if diff < 25 or diff > 230:
         avg = half_g + half_b
         if avg > r:
-            return avg - r > 70 and CYAN_6 or NONE_0
+            return (
+                avg > DETECT_THRESHOLD_HIGH
+                and avg - r > DETECT_THRESHOLD_DIFF
+                and CYAN_6
+                or NONE_0
+            )
         else:
-            return r - avg > 70 and RED_1 or NONE_0
+            return (
+                r > DETECT_THRESHOLD_HIGH
+                and r - avg > DETECT_THRESHOLD_DIFF
+                and RED_1
+                or NONE_0
+            )
     return NONE_0
 
 
